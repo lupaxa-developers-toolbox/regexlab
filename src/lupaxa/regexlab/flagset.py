@@ -108,9 +108,7 @@ def parse_flags(text: str | None, *, engine: str = "python-re") -> FlagSet:
             for ch in token:
                 if ch in _REGEX_EXTRA:
                     if engine != "python-regex":
-                        raise UsageError(
-                            f"flag {ch} ({_REGEX_EXTRA[ch]}) is only available on python-regex"
-                        )
+                        raise UsageError(f"flag {ch} ({_REGEX_EXTRA[ch]}) is only available on python-regex")
                     extras.append(ch)
                 else:
                     letters.append(ch)

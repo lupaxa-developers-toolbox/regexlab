@@ -87,11 +87,7 @@ def test_binary_and_directory(tmp_path: Path, capsys: pytest.CaptureFixture[str]
     assert main(["findall", "a", "--input", str(folder)]) == 2
 
 
-def test_config_precedence(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_config_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     user = tmp_path / "user.toml"
     user.write_text('engine = "python-re"\nflags = "i"\n', encoding="utf-8")
     chosen = tmp_path / "chosen.toml"
@@ -136,10 +132,7 @@ def test_findall_line_and_recursive(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "skip.log" not in out
 
 
-def test_interactive_guard(
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_interactive_guard(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
     monkeypatch.setattr(sys.stdout, "isatty", lambda: False)
     assert main(["interactive"]) == 2

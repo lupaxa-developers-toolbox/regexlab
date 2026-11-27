@@ -64,10 +64,7 @@ def _nested(node: Node, findings: list[Finding]) -> None:
                 severity="warning",
                 start=node.start,
                 end=node.end,
-                explanation=(
-                    "A quantifier contains another quantifier. This is a heuristic "
-                    "backtracking risk, not a proof of catastrophic behaviour."
-                ),
+                explanation=("A quantifier contains another quantifier. This is a heuristic backtracking risk, not a proof of catastrophic behaviour."),
                 evidence=node.fragment,
                 suggestion="Prefer a single quantified class, or bound both repeats.",
                 confidence=0.75,
@@ -81,10 +78,7 @@ def _nested(node: Node, findings: list[Finding]) -> None:
                 severity="warning",
                 start=node.start,
                 end=node.end,
-                explanation=(
-                    "A repeated alternation can overlap itself. Heuristic only: "
-                    "the engine may explore many splits."
-                ),
+                explanation=("A repeated alternation can overlap itself. Heuristic only: the engine may explore many splits."),
                 evidence=node.fragment,
                 suggestion="Rewrite overlapping alternatives so each branch has a distinct prefix.",
                 confidence=0.6,
@@ -111,10 +105,7 @@ def _wildcards(node: Node, findings: list[Finding]) -> None:
                 end=node.end,
                 explanation="A quantified dot matches a variable run of characters.",
                 evidence=node.fragment,
-                suggestion=(
-                    "Constrain it with a class or a possessive quantifier "
-                    "when the span should be tight."
-                ),
+                suggestion=("Constrain it with a class or a possessive quantifier when the span should be tight."),
                 confidence=0.5,
                 heuristic=True,
             )
@@ -135,9 +126,7 @@ def _alternations(node: Node, findings: list[Finding]) -> None:
                         severity="warning",
                         start=node.start,
                         end=node.end,
-                        explanation=(
-                            "Two alternatives have the same fragment, so one of them never wins."
-                        ),
+                        explanation=("Two alternatives have the same fragment, so one of them never wins."),
                         evidence=node.fragment,
                         suggestion="Remove the duplicate alternative.",
                         confidence=0.9,
@@ -161,14 +150,9 @@ def _captures(node: Node, findings: list[Finding]) -> None:
                     severity="info",
                     start=group.start,
                     end=group.end,
-                    explanation=(
-                        "This capturing group is never referenced by a backreference. "
-                        "Heuristic: it may still be used by a replacement or a caller."
-                    ),
+                    explanation=("This capturing group is never referenced by a backreference. Heuristic: it may still be used by a replacement or a caller."),
                     evidence=group.fragment,
-                    suggestion=(
-                        "Use a non-capturing group if the text does not need to be captured."
-                    ),
+                    suggestion=("Use a non-capturing group if the text does not need to be captured."),
                     confidence=0.4,
                     heuristic=True,
                 )
@@ -208,11 +192,7 @@ def _referenced(node: Node) -> set[str]:
 def _anchors(node: Node, findings: list[Finding]) -> None:
     if node.type != "expression":
         return
-    significant = [
-        child
-        for child in node.children
-        if child.type not in {"comment", "inline_flags"} or child.children
-    ]
+    significant = [child for child in node.children if child.type not in {"comment", "inline_flags"} or child.children]
     if not significant:
         return
     starts = significant[0].type == "anchor" and significant[0].kind in {"start", "absolute_start"}
@@ -225,10 +205,7 @@ def _anchors(node: Node, findings: list[Finding]) -> None:
             severity="info",
             start=node.start,
             end=node.end,
-            explanation=(
-                "The pattern does not anchor both ends. fullmatch mode still anchors the test; "
-                "search mode does not."
-            ),
+            explanation=("The pattern does not anchor both ends. fullmatch mode still anchors the test; search mode does not."),
             evidence=node.fragment,
             suggestion="Add ^ or \\A and $ or \\Z when the whole string should match.",
             confidence=0.45,
@@ -264,10 +241,7 @@ def _redundant_repeat(node: Node, findings: list[Finding]) -> None:
                 severity="warning",
                 start=left.start,
                 end=right.end,
-                explanation=(
-                    "Two adjacent unbounded repeats of the same atom overlap. "
-                    "The second repeat cannot consume anything the first left behind."
-                ),
+                explanation=("Two adjacent unbounded repeats of the same atom overlap. The second repeat cannot consume anything the first left behind."),
                 evidence=left.fragment + right.fragment,
                 suggestion="Keep a single quantified atom.",
                 confidence=0.9,
@@ -301,9 +275,7 @@ def _escapes(node: Node, findings: list[Finding]) -> None:
                             severity="warning",
                             start=node.start + index,
                             end=node.start + index + 2,
-                            explanation=(
-                                f"Escaping {nxt!r} has no effect outside a character class."
-                            ),
+                            explanation=(f"Escaping {nxt!r} has no effect outside a character class."),
                             evidence="\\" + nxt,
                             suggestion=f"Write {nxt} without a backslash.",
                             confidence=0.85,

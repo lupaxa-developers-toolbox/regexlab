@@ -53,17 +53,11 @@ def _svg(node: Node, pattern: str) -> str:
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">',
         '<rect width="100%" height="100%" fill="#ffffff"/>',
-        (
-            '<text x="16" y="24" font-family="ui-monospace,monospace" font-size="14">'
-            f"{html.escape(pattern)}</text>"
-        ),
+        (f'<text x="16" y="24" font-family="ui-monospace,monospace" font-size="14">{html.escape(pattern)}</text>'),
     ]
     for index, row in enumerate(rows):
         y = 52 + index * 22
-        body.append(
-            f'<text x="16" y="{y}" font-family="ui-monospace,monospace" font-size="14">'
-            f"{html.escape(row)}</text>"
-        )
+        body.append(f'<text x="16" y="{y}" font-family="ui-monospace,monospace" font-size="14">{html.escape(row)}</text>')
     body.append("</svg>")
     return "\n".join(body)
 
@@ -94,13 +88,5 @@ def _kids(node: Node) -> list[Node]:
         from lupaxa.regexlab.parser import Node as TreeNode
 
         quant = node.quantifier
-        children.append(
-            TreeNode(
-                type="repeat",
-                fragment=quant.fragment,
-                start=quant.start,
-                end=quant.end,
-                kind=quant.label(),
-            )
-        )
+        children.append(TreeNode(type="repeat", fragment=quant.fragment, start=quant.start, end=quant.end, kind=quant.label()))
     return children

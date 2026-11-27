@@ -31,30 +31,8 @@ def test_modes_and_zero_width() -> None:
 
 def test_generation_is_verified_and_seeded() -> None:
     flags = parse_flags("")
-    first = generate_samples(
-        r"[ab]{2}",
-        engine="python-re",
-        flags=flags,
-        mode="fullmatch",
-        count=4,
-        seed=7,
-        min_length=2,
-        max_length=2,
-        unique=True,
-        include_invalid=True,
-    )
-    second = generate_samples(
-        r"[ab]{2}",
-        engine="python-re",
-        flags=flags,
-        mode="fullmatch",
-        count=4,
-        seed=7,
-        min_length=2,
-        max_length=2,
-        unique=True,
-        include_invalid=True,
-    )
+    first = generate_samples(r"[ab]{2}", engine="python-re", flags=flags, mode="fullmatch", count=4, seed=7, min_length=2, max_length=2, unique=True, include_invalid=True)
+    second = generate_samples(r"[ab]{2}", engine="python-re", flags=flags, mode="fullmatch", count=4, seed=7, min_length=2, max_length=2, unique=True, include_invalid=True)
     assert first.positives == second.positives
     assert first.positives
     compiled = compile_pattern("python-re", r"[ab]{2}", flags)

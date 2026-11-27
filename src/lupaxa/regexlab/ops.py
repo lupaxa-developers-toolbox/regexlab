@@ -34,12 +34,7 @@ def op_match(payload: dict[str, Any]) -> dict[str, Any]:
     arm(float(payload.get("timeout") or 1))
     try:
         for label, text in payload["subjects"]:
-            matches, truncated = iter_matches(
-                compiled,
-                text,
-                payload["mode"],
-                max_matches=int(payload["max_matches"]),
-            )
+            matches, truncated = iter_matches(compiled, text, payload["mode"], max_matches=int(payload["max_matches"]))
             subjects.append(
                 {
                     "label": label,
@@ -91,12 +86,7 @@ def op_split(payload: dict[str, Any]) -> dict[str, Any]:
     arm(float(payload.get("timeout") or 1))
     try:
         for label, text in payload["subjects"]:
-            matches, _truncated = iter_matches(
-                compiled,
-                text,
-                "finditer",
-                max_matches=maxsplit or 10000,
-            )
+            matches, _truncated = iter_matches(compiled, text, "finditer", max_matches=maxsplit or 10000)
             if maxsplit:
                 matches = matches[:maxsplit]
             segments: list[str] = []
@@ -225,9 +215,7 @@ def op_benchmark(payload: dict[str, Any]) -> dict[str, Any]:
         "max_ms": report.max_ms,
         "match_count": report.match_count,
         "timeouts": report.timeouts,
-        "growth": [
-            {"size": row.size, "status": row.status, "avg_ms": row.avg_ms} for row in report.growth
-        ],
+        "growth": [{"size": row.size, "status": row.status, "avg_ms": row.avg_ms} for row in report.growth],
     }
 
 

@@ -27,15 +27,7 @@ def read_pattern_file(path: Path, settings: Settings) -> str:
 
 
 def gather_subjects(
-    settings: Settings,
-    texts: list[str] | None,
-    paths: list[str] | None,
-    *,
-    use_stdin: bool,
-    recursive: bool,
-    include: list[str] | None,
-    exclude: list[str] | None,
-    by_line: bool,
+    settings: Settings, texts: list[str] | None, paths: list[str] | None, *, use_stdin: bool, recursive: bool, include: list[str] | None, exclude: list[str] | None, by_line: bool
 ) -> list[Subject]:
     subjects: list[Subject] = []
     for index, text in enumerate(texts or []):
@@ -54,9 +46,7 @@ def gather_subjects(
     if use_stdin:
         raw = sys.stdin.buffer.read(settings.max_input_size + 1)
         if len(raw) > settings.max_input_size:
-            raise ResourceLimitError(
-                f"stdin exceeds --max-input-size ({settings.max_input_size} bytes)"
-            )
+            raise ResourceLimitError(f"stdin exceeds --max-input-size ({settings.max_input_size} bytes)")
         if b"\x00" in raw:
             raise BinaryInputError("stdin is binary and was not treated as text")
         text = _decode(raw, settings.encoding, Path("stdin"))

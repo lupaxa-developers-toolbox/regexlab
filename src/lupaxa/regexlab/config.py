@@ -243,9 +243,7 @@ def _apply_cli(settings: Settings, args: Any, explicit: set[str]) -> None:
 
 def _validate(settings: Settings) -> None:
     if settings.engine not in ENGINES:
-        raise UsageError(
-            f"unknown engine {settings.engine!r}. Choose python-re, python-regex, or pcre2."
-        )
+        raise UsageError(f"unknown engine {settings.engine!r}. Choose python-re, python-regex, or pcre2.")
     if settings.mode not in MODES:
         raise UsageError(f"unknown mode {settings.mode!r}. Choose {', '.join(MODES)}.")
     if settings.detail not in DETAILS:

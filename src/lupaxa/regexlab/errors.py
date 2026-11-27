@@ -57,16 +57,7 @@ class BinaryInputError(RegexLabError):
 class PatternProblem(RegexLabError):
     """A pattern that is invalid or unsupported on the selected engine."""
 
-    def __init__(
-        self,
-        message: str,
-        *,
-        kind: str,
-        position: int | None,
-        fragment: str,
-        explanation: str,
-        exit_code: int = EXIT_INVALID,
-    ) -> None:
+    def __init__(self, message: str, *, kind: str, position: int | None, fragment: str, explanation: str, exit_code: int = EXIT_INVALID) -> None:
         super().__init__(message)
         self.kind = kind
         self.position = position

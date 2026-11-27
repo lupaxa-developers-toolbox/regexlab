@@ -9,10 +9,7 @@ def explain_text(node: Node, *, engine: str, detail: str, flags: str) -> str:
     lines = _lines(node)
     if _tree_ignorecase(node):
         lines.insert(0, "Matching is case-insensitive.")
-    if detail == "summary":
-        body = " ".join(lines) if lines else "Empty pattern."
-    else:
-        body = "\n".join(lines) if lines else "Empty pattern."
+    body = (" ".join(lines) if lines else "Empty pattern.") if detail == "summary" else "\n".join(lines) if lines else "Empty pattern."
     if detail != "technical":
         return body
     header = [

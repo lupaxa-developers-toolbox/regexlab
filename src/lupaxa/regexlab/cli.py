@@ -18,41 +18,15 @@ from lupaxa.regexlab.analyse import analyse_pattern, lint_pattern
 from lupaxa.regexlab.colour import colour_enabled
 from lupaxa.regexlab.config import Settings, resolve_settings, settings_mapping
 from lupaxa.regexlab.engines import escape_text, list_engines, require_engine
-from lupaxa.regexlab.errors import (
-    EXIT_DIFFERENCE,
-    EXIT_INCOMPLETE,
-    EXIT_LINT,
-    EXIT_OK,
-    EXIT_USAGE,
-    PatternProblem,
-    RegexLabError,
-    UsageError,
-    UsageExit,
-)
+from lupaxa.regexlab.errors import EXIT_DIFFERENCE, EXIT_INCOMPLETE, EXIT_LINT, EXIT_OK, EXIT_USAGE, PatternProblem, RegexLabError, UsageError, UsageExit
 from lupaxa.regexlab.explain import explain_text
 from lupaxa.regexlab.export import export_suite
 from lupaxa.regexlab.flagset import flag_catalogue, parse_flags
 from lupaxa.regexlab.inputs import gather_subjects, read_pattern_file
-from lupaxa.regexlab.library import (
-    LibraryEntry,
-    add_entry,
-    find_entry,
-    library_file,
-    load_library,
-    remove_entry,
-    render_entries,
-    search_entries,
-)
+from lupaxa.regexlab.library import LibraryEntry, add_entry, find_entry, library_file, load_library, remove_entry, render_entries, search_entries
 from lupaxa.regexlab.matching import render_matches, render_split
 from lupaxa.regexlab.parser import parse_pattern, render_tree
-from lupaxa.regexlab.suite import (
-    create_suite,
-    load_suite,
-    render_suite_run,
-    run_suite,
-    suite_to_dict,
-    validate_suite,
-)
+from lupaxa.regexlab.suite import create_suite, load_suite, render_suite_run, run_suite, suite_to_dict, validate_suite
 from lupaxa.regexlab.visualise import visualise
 
 COMMANDS = (
@@ -113,13 +87,7 @@ def _mark(namespace: argparse.Namespace, dest: str) -> None:
 
 
 class ExplicitStore(argparse.Action):
-    def __call__(
-        self,
-        parser: argparse.ArgumentParser,
-        namespace: argparse.Namespace,
-        values: Any,
-        option_string: str | None = None,
-    ) -> None:
+    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace, values: Any, option_string: str | None = None) -> None:
         setattr(namespace, self.dest, values)
         _mark(namespace, self.dest)
 
@@ -128,25 +96,13 @@ class ExplicitTrue(argparse.Action):
     def __init__(self, option_strings: list[str], dest: str, **kwargs: Any) -> None:
         super().__init__(option_strings, dest, nargs=0, **kwargs)
 
-    def __call__(
-        self,
-        parser: argparse.ArgumentParser,
-        namespace: argparse.Namespace,
-        values: Any,
-        option_string: str | None = None,
-    ) -> None:
+    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace, values: Any, option_string: str | None = None) -> None:
         setattr(namespace, self.dest, True)
         _mark(namespace, self.dest)
 
 
 class ExplicitAppend(argparse.Action):
-    def __call__(
-        self,
-        parser: argparse.ArgumentParser,
-        namespace: argparse.Namespace,
-        values: Any,
-        option_string: str | None = None,
-    ) -> None:
+    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace, values: Any, option_string: str | None = None) -> None:
         current = getattr(namespace, self.dest)
         items = list(current) if current else []
         items.append(values)
@@ -157,10 +113,7 @@ class ExplicitAppend(argparse.Action):
 def build_parser() -> RegexParser:
     common = RegexParser(add_help=False)
     _add_common(common)
-    parser = RegexParser(
-        prog="regex-lab",
-        description="Explain, test, generate, compare, and debug regular expressions.",
-    )
+    parser = RegexParser(prog="regex-lab", description="Explain, test, generate, compare, and debug regular expressions.")
     parser.add_argument("--version", action="store_true", help="Print regex-lab and the version.")
     sub = parser.add_subparsers(dest="command", parser_class=RegexParser)
 
@@ -183,10 +136,7 @@ def build_parser() -> RegexParser:
     findall = add("findall", "Find matches in strings, files, or directories.")
     findall.add_argument("pattern", nargs="?")
     findall.add_argument("texts", nargs="*")
-    replace = add(
-        "replace",
-        "Preview a replacement. Files change only with --output or --in-place --yes.",
-    )
+    replace = add("replace", "Preview a replacement. Files change only with --output or --in-place --yes.")
     replace.add_argument("texts", nargs="*")
     split = add("split", "Split text and show segments and separators.")
     split.add_argument("pattern", nargs="?")
@@ -231,11 +181,7 @@ def build_parser() -> RegexParser:
     lib_sub.add_parser("list", parents=[common], help="List saved patterns.")
     shown = lib_sub.add_parser("show", parents=[common], help="Show one pattern.")
     shown.add_argument("name")
-    searched = lib_sub.add_parser(
-        "search",
-        parents=[common],
-        help="Search names, patterns, and descriptions.",
-    )
+    searched = lib_sub.add_parser("search", parents=[common], help="Search names, patterns, and descriptions.")
     searched.add_argument("query")
     removed = lib_sub.add_parser("remove", parents=[common], help="Remove a pattern by name.")
     removed.add_argument("name")
@@ -287,13 +233,7 @@ def _add_common(parser: RegexParser) -> None:
     parser.add_argument("--iterations", action=ExplicitStore, type=int, default=None)
     parser.add_argument("--growth", action=ExplicitTrue, default=None)
     parser.add_argument("--fail-on-difference", action=ExplicitTrue, default=None)
-    parser.add_argument(
-        "--generate",
-        action=ExplicitStore,
-        type=int,
-        default=None,
-        dest="generate_count",
-    )
+    parser.add_argument("--generate", action=ExplicitStore, type=int, default=None, dest="generate_count")
     parser.add_argument("--library-dir", action=ExplicitStore, default=None)
 
 
@@ -376,13 +316,7 @@ def _explain(args: argparse.Namespace, settings: Settings) -> Outcome:
     flags = parse_flags(settings.flags, engine=settings.engine)
     node = parse_pattern(pattern, settings.engine, flags)
     text = explain_text(node, engine=settings.engine, detail=settings.detail, flags=flags.letters())
-    return Outcome(
-        EXIT_OK,
-        text,
-        data={"explanation": text, "detail": settings.detail},
-        pattern=pattern,
-        mode=settings.mode,
-    )
+    return Outcome(EXIT_OK, text, data={"explanation": text, "detail": settings.detail}, pattern=pattern, mode=settings.mode)
 
 
 def _parse(args: argparse.Namespace, settings: Settings) -> Outcome:
@@ -390,13 +324,7 @@ def _parse(args: argparse.Namespace, settings: Settings) -> Outcome:
     flags = parse_flags(settings.flags, engine=settings.engine)
     node = parse_pattern(pattern, settings.engine, flags)
     text = render_tree(node)
-    return Outcome(
-        EXIT_OK,
-        text,
-        data={"tree": node.to_dict()},
-        pattern=pattern,
-        mode=None,
-    )
+    return Outcome(EXIT_OK, text, data={"tree": node.to_dict()}, pattern=pattern, mode=None)
 
 
 def _match_command(args: argparse.Namespace, settings: Settings) -> Outcome:
@@ -454,13 +382,7 @@ def _match_command(args: argparse.Namespace, settings: Settings) -> Outcome:
             code = 1
         else:
             text += "\npass"
-    return Outcome(
-        code,
-        text,
-        data={"subjects": message["subjects"]},
-        pattern=pattern,
-        mode=mode,
-    )
+    return Outcome(code, text, data={"subjects": message["subjects"]}, pattern=pattern, mode=mode)
 
 
 def _replace(args: argparse.Namespace, settings: Settings) -> Outcome:
@@ -501,13 +423,7 @@ def _replace(args: argparse.Namespace, settings: Settings) -> Outcome:
             raise UsageError("--in-place expects one result per input file")
         for path, row in zip(paths, message["results"], strict=True):
             Path(path).write_text(row["output"], encoding=settings.encoding)
-    return Outcome(
-        EXIT_OK,
-        "\n".join(lines),
-        data={"results": message["results"]},
-        pattern=pattern,
-        mode=settings.mode,
-    )
+    return Outcome(EXIT_OK, "\n".join(lines), data={"results": message["results"]}, pattern=pattern, mode=settings.mode)
 
 
 def _split(args: argparse.Namespace, settings: Settings) -> Outcome:
@@ -532,17 +448,8 @@ def _split(args: argparse.Namespace, settings: Settings) -> Outcome:
     if failed is not None:
         failed.pattern = pattern
         return failed
-    blocks = [
-        f"{row['label']}\n{render_split(row['segments'], row['separators'])}"
-        for row in message["results"]
-    ]
-    return Outcome(
-        EXIT_OK,
-        "\n\n".join(blocks),
-        data={"results": message["results"]},
-        pattern=pattern,
-        mode="split",
-    )
+    blocks = [f"{row['label']}\n{render_split(row['segments'], row['separators'])}" for row in message["results"]]
+    return Outcome(EXIT_OK, "\n\n".join(blocks), data={"results": message["results"]}, pattern=pattern, mode="split")
 
 
 def _generate(args: argparse.Namespace, settings: Settings) -> Outcome:
@@ -647,32 +554,19 @@ def _compare(args: argparse.Namespace, settings: Settings) -> Outcome:
 def _findings(args: argparse.Namespace, settings: Settings, *, kind: str) -> Outcome:
     pattern = _require_pattern(args, settings)
     flags = parse_flags(settings.flags, engine=settings.engine)
-    if kind == "analyse":
-        findings = analyse_pattern(pattern, engine=settings.engine, flags=flags)
-    else:
-        findings = lint_pattern(pattern, engine=settings.engine, flags=flags)
+    findings = analyse_pattern(pattern, engine=settings.engine, flags=flags) if kind == "analyse" else lint_pattern(pattern, engine=settings.engine, flags=flags)
     lines = []
     for item in findings:
         tag = "heuristic" if item.heuristic else "check"
         lines.append(
-            f"{item.severity} {item.id} [{item.start}:{item.end}] "
-            f"({tag}, confidence {item.confidence:.2f})\n"
-            f"  {item.explanation}\n"
-            f"  evidence: {item.evidence}\n"
-            f"  suggestion: {item.suggestion}"
+            f"{item.severity} {item.id} [{item.start}:{item.end}] ({tag}, confidence {item.confidence:.2f})\n  {item.explanation}\n  evidence: {item.evidence}\n  suggestion: {item.suggestion}"
         )
     text = "\n".join(lines) if lines else "no findings"
     code = EXIT_OK
     policy = any(item.severity in {"warning", "error"} for item in findings)
     if kind == "lint" and settings.strict and policy:
         code = EXIT_LINT
-    return Outcome(
-        code,
-        text,
-        data={"findings": [item.to_dict() for item in findings]},
-        pattern=pattern,
-        mode=None,
-    )
+    return Outcome(code, text, data={"findings": [item.to_dict() for item in findings]}, pattern=pattern, mode=None)
 
 
 def _benchmark(args: argparse.Namespace, settings: Settings) -> Outcome:
@@ -742,13 +636,7 @@ def _escape(args: argparse.Namespace, settings: Settings) -> Outcome:
     if not subjects:
         raise UsageError("text to escape is required")
     lines = [escape_text(settings.engine, item.text) for item in subjects]
-    return Outcome(
-        EXIT_OK,
-        "\n".join(lines),
-        data={"escaped": lines},
-        pattern=None,
-        mode=None,
-    )
+    return Outcome(EXIT_OK, "\n".join(lines), data={"escaped": lines}, pattern=None, mode=None)
 
 
 def _suite(args: argparse.Namespace, settings: Settings) -> Outcome:
@@ -756,26 +644,12 @@ def _suite(args: argparse.Namespace, settings: Settings) -> Outcome:
     if not action:
         raise UsageError("usage: regex-lab suite {create,validate,run,list,show}")
     if action == "create":
-        create_suite(
-            Path(args.path),
-            name=args.name,
-            pattern=args.pattern,
-            engine=settings.engine,
-            mode=settings.mode,
-            flags=settings.flags,
-            force=bool(args.force),
-        )
+        create_suite(Path(args.path), name=args.name, pattern=args.pattern, engine=settings.engine, mode=settings.mode, flags=settings.flags, force=bool(args.force))
         return Outcome(EXIT_OK, f"wrote {args.path}", pattern=args.pattern, mode=settings.mode)
     suite = load_suite(Path(args.path))
     if action == "validate":
         warnings = validate_suite(suite)
-        return Outcome(
-            EXIT_OK,
-            f"valid {suite.name}",
-            warnings=warnings,
-            pattern=suite.pattern,
-            mode=suite.mode,
-        )
+        return Outcome(EXIT_OK, f"valid {suite.name}", warnings=warnings, pattern=suite.pattern, mode=suite.mode)
     if action == "run":
         from lupaxa.regexlab.isolate import _Alarm, arm, disarm
 
@@ -798,13 +672,7 @@ def _suite(args: argparse.Namespace, settings: Settings) -> Outcome:
         finally:
             disarm()
         code = EXIT_OK if result.ok else 4
-        return Outcome(
-            code,
-            render_suite_run(result),
-            data={"passed": result.passed, "failed": [item.__dict__ for item in result.failed]},
-            pattern=suite.pattern,
-            mode=suite.mode,
-        )
+        return Outcome(code, render_suite_run(result), data={"passed": result.passed, "failed": [item.__dict__ for item in result.failed]}, pattern=suite.pattern, mode=suite.mode)
     if action == "list":
         path = Path(args.path)
         if path.is_dir():
@@ -831,16 +699,7 @@ def _library(args: argparse.Namespace, settings: Settings) -> Outcome:
         raise UsageError("usage: regex-lab library {add,list,show,search,remove,export}")
     if action == "add":
         add_entry(
-            directory,
-            LibraryEntry(
-                name=args.name,
-                pattern=args.pattern,
-                engine=settings.engine,
-                flags=settings.flags,
-                mode=settings.mode,
-                description=args.description or "",
-            ),
-            force=bool(args.force),
+            directory, LibraryEntry(name=args.name, pattern=args.pattern, engine=settings.engine, flags=settings.flags, mode=settings.mode, description=args.description or ""), force=bool(args.force)
         )
         return Outcome(EXIT_OK, f"added {args.name}", pattern=args.pattern, mode=settings.mode)
     if action == "list":
@@ -849,13 +708,7 @@ def _library(args: argparse.Namespace, settings: Settings) -> Outcome:
         return Outcome(EXIT_OK, render_entries(entries), data={"patterns": rows})
     if action == "show":
         entry = find_entry(directory, args.name)
-        return Outcome(
-            EXIT_OK,
-            render_entries([entry]),
-            data={"pattern": entry.__dict__},
-            pattern=entry.pattern,
-            mode=entry.mode,
-        )
+        return Outcome(EXIT_OK, render_entries([entry]), data={"pattern": entry.__dict__}, pattern=entry.pattern, mode=entry.mode)
     if action == "search":
         entries = search_entries(directory, args.query)
         rows = [item.__dict__ for item in entries]
@@ -889,10 +742,7 @@ def _engines(settings: Settings) -> Outcome:
     lines = ["Available regex engines:", ""]
     width = max(len(row.name) for row in rows)
     for index, row in enumerate(rows):
-        if row.available:
-            status = "Available (default)" if index == 0 else "Available"
-        else:
-            status = "Not installed"
+        status = ("Available (default)" if index == 0 else "Available") if row.available else "Not installed"
         lines.append(f"  {row.name.ljust(width)}  {status}")
         if row.install:
             lines.append(f"    {row.install}")
@@ -923,13 +773,7 @@ def _flags(settings: Settings) -> Outcome:
 def _config(settings: Settings) -> Outcome:
     mapping = settings_mapping(settings)
     lines = [f"{key}: {value}" for key, value in mapping.items()]
-    return Outcome(
-        EXIT_OK,
-        "\n".join(lines),
-        data={"config": mapping},
-        warnings=list(settings.warnings),
-        mode=settings.mode,
-    )
+    return Outcome(EXIT_OK, "\n".join(lines), data={"config": mapping}, warnings=list(settings.warnings), mode=settings.mode)
 
 
 def _launch_interactive(settings: Settings, pattern: str | None) -> int:
@@ -942,13 +786,7 @@ def _launch_interactive(settings: Settings, pattern: str | None) -> int:
     return EXIT_OK
 
 
-def _worker(
-    op: str,
-    payload: dict[str, Any],
-    settings: Settings,
-    *,
-    scale: float,
-) -> dict[str, Any]:
+def _worker(op: str, payload: dict[str, Any], settings: Settings, *, scale: float) -> dict[str, Any]:
     import lupaxa.regexlab.ops  # noqa: F401
     from lupaxa.regexlab.isolate import run
 
@@ -969,23 +807,10 @@ def _worker_failure(message: dict[str, Any]) -> Outcome | None:
 def _restore_matches(rows: list[dict[str, Any]]) -> list[Any]:
     from lupaxa.regexlab.engines import MatchInfo
 
-    return [
-        MatchInfo(
-            text=row["text"],
-            start=row["start"],
-            end=row["end"],
-            groups=list(row["groups"]),
-            groupdict=dict(row["groupdict"]),
-        )
-        for row in rows
-    ]
+    return [MatchInfo(text=row["text"], start=row["start"], end=row["end"], groups=list(row["groups"]), groupdict=dict(row["groupdict"])) for row in rows]
 
 
-def _subjects(
-    args: argparse.Namespace,
-    settings: Settings,
-    texts: list[str] | None = None,
-) -> list[Any]:
+def _subjects(args: argparse.Namespace, settings: Settings, texts: list[str] | None = None) -> list[Any]:
     source = texts if texts is not None else list(getattr(args, "texts", None) or [])
     return gather_subjects(
         settings,

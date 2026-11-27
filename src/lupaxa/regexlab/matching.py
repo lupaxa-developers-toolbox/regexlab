@@ -21,18 +21,7 @@ def context_block(text: str, start: int, radius: int) -> str:
     return "\n".join(lines[begin:end])
 
 
-def render_matches(
-    subject_label: str,
-    subject: str,
-    matches: list[MatchInfo],
-    *,
-    engine: str,
-    flags: str,
-    mode: str,
-    colour: bool,
-    context: int,
-    truncated: bool,
-) -> str:
+def render_matches(subject_label: str, subject: str, matches: list[MatchInfo], *, engine: str, flags: str, mode: str, colour: bool, context: int, truncated: bool) -> str:
     lines = [
         f"subject: {subject_label}",
         f"engine: {engine}",
@@ -52,11 +41,7 @@ def render_matches(
     for index, item in enumerate(matches, start=1):
         line, column = line_column(subject, item.start)
         groups = ", ".join("null" if group is None else group for group in item.groups) or "(none)"
-        named = (
-            ", ".join(f"{key}={value}" for key, value in item.groupdict.items())
-            if item.groupdict
-            else "(none)"
-        )
+        named = ", ".join(f"{key}={value}" for key, value in item.groupdict.items()) if item.groupdict else "(none)"
         lines.extend(
             [
                 f"match {index}",

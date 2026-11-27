@@ -56,18 +56,8 @@ class Features:
 
 _FEATURES = {
     "python-re": Features(),
-    "python-regex": Features(
-        recursion=True,
-        properties=True,
-        pattern_g=True,
-        variable_lookbehind=True,
-    ),
-    "pcre2": Features(
-        recursion=True,
-        properties=True,
-        pattern_g=True,
-        variable_lookbehind=True,
-    ),
+    "python-regex": Features(recursion=True, properties=True, pattern_g=True, variable_lookbehind=True),
+    "pcre2": Features(recursion=True, properties=True, pattern_g=True, variable_lookbehind=True),
 }
 
 
@@ -303,13 +293,7 @@ class Parser:
                 self.fail("unbalanced", self.i, "Unbalanced ')'. There is no open group here.")
             self.fail("trailing", self.i, "Unexpected text after the expression.")
         children = self._top_children(node)
-        return self.make(
-            "expression",
-            0,
-            end=self.n,
-            fragment=self.s,
-            children=children,
-        )
+        return self.make("expression", 0, end=self.n, fragment=self.s, children=children)
 
     def parse_alt(self) -> Node:
         start = self.i
@@ -319,13 +303,7 @@ class Parser:
             branches.append(self.parse_sequence())
         if len(branches) == 1:
             return branches[0]
-        return self.make(
-            "alternation",
-            start,
-            end=self.i,
-            fragment=self.s[start : self.i],
-            children=branches,
-        )
+        return self.make("alternation", start, end=self.i, fragment=self.s[start : self.i], children=branches)
 
     def parse_sequence(self) -> Node:
         self.last_quantified = False
@@ -344,13 +322,7 @@ class Parser:
             return self.make("empty", start, end=self.i, fragment="")
         if len(items) == 1:
             return items[0]
-        return self.make(
-            "sequence",
-            start,
-            end=items[-1].end,
-            fragment=self.s[start : items[-1].end],
-            children=items,
-        )
+        return self.make("sequence", start, end=items[-1].end, fragment=self.s[start : items[-1].end], children=items)
 
     def parse_quantified(self) -> Node:
         self.skip_ws()
@@ -371,18 +343,10 @@ class Parser:
     def parse_atom(self) -> Node:
         self.skip_ws()
         if self.i >= self.n:
-            self.fail(
-                "unexpected_end",
-                self.n,
-                "The pattern ended where an expression was required.",
-            )
+            self.fail("unexpected_end", self.n, "The pattern ended where an expression was required.")
         if self.looks_like_quantifier(self.i):
             if self.last_quantified:
-                self.fail(
-                    "multiple_repeat",
-                    self.i,
-                    "A quantifier cannot repeat another quantifier.",
-                )
+                self.fail("multiple_repeat", self.i, "A quantifier cannot repeat another quantifier.")
             self.fail("nothing_to_repeat", self.i, "A quantifier needs an expression before it.")
         char = self.peek()
         if char == "(":
@@ -437,12 +401,7 @@ class Parser:
             possessive = True
             self.i += 1
             if not self.features.possessive:
-                self.fail(
-                    "unsupported",
-                    start,
-                    f"Possessive quantifiers are not supported by {self.engine}.",
-                    exit_code=EXIT_UNSUPPORTED,
-                )
+                self.fail("unsupported", start, f"Possessive quantifiers are not supported by {self.engine}.", exit_code=EXIT_UNSUPPORTED)
         return Quantifier(low, high, lazy, possessive, self.s[start : self.i], start, self.i)
 
     def read_brace(self) -> tuple[int, int | None]:
@@ -466,11 +425,7 @@ class Parser:
             self.fail("bad_quantifier", brace, "Unclosed quantifier.")
         self.i += 1
         if high is not None and low > high:
-            self.fail(
-                "bad_quantifier",
-                brace,
-                "The minimum repeat is greater than the maximum.",
-            )
+            self.fail("bad_quantifier", brace, "The minimum repeat is greater than the maximum.")
         return low, high
 
     def looks_like_quantifier(self, index: int) -> bool:
@@ -500,25 +455,14 @@ class Parser:
             inner = self.parse_alt()
             self.expect_close(start)
             self.close_capture(number)
-            return self.make(
-                "group",
-                start,
-                kind="capturing",
-                number=number,
-                children=self.children_of(inner),
-            )
+            return self.make("group", start, kind="capturing", number=number, children=self.children_of(inner))
         self.i += 1
         char = self.peek()
         if char == ":":
             self.i += 1
             inner = self.parse_alt()
             self.expect_close(start)
-            return self.make(
-                "group",
-                start,
-                kind="non_capturing",
-                children=self.children_of(inner),
-            )
+            return self.make("group", start, kind="non_capturing", children=self.children_of(inner))
         if char == "P":
             return self.parse_p(start)
         if char == "#":
@@ -552,14 +496,7 @@ class Parser:
             inner = self.parse_alt()
             self.expect_close(start)
             self.close_capture(number)
-            return self.make(
-                "group",
-                start,
-                kind="named",
-                name=name,
-                number=number,
-                children=self.children_of(inner),
-            )
+            return self.make("group", start, kind="named", name=name, number=number, children=self.children_of(inner))
         if nxt == "=":
             self.i += 1
             name = self.read_name(start)
@@ -567,13 +504,7 @@ class Parser:
                 self.fail("bad_name", start, "A named backreference looks like (?P=name).")
             self.i += 1
             self._known_closed_name(name, start)
-            return self.make(
-                "backref",
-                start,
-                kind="name",
-                name=name,
-                number=self.names[name],
-            )
+            return self.make("backref", start, kind="name", name=name, number=self.names[name])
         if nxt == ">":
             self.i += 1
             name = self.read_name(start)
@@ -581,12 +512,7 @@ class Parser:
                 self.fail("unknown_extension", start, "A subroutine call looks like (?P>name).")
             self.i += 1
             if not self.features.recursion:
-                self.fail(
-                    "unsupported",
-                    start,
-                    f"Subroutine (?P>{name}) is not supported by {self.engine}.",
-                    exit_code=EXIT_UNSUPPORTED,
-                )
+                self.fail("unsupported", start, f"Subroutine (?P>{name}) is not supported by {self.engine}.", exit_code=EXIT_UNSUPPORTED)
             return self.make("recursion", start, kind="subroutine", name=name)
         self.fail("unknown_extension", start, "Unknown (?P...) extension.")
         return self.make("empty", start)  # pragma: no cover
@@ -604,12 +530,7 @@ class Parser:
         self.i += 1
         inner = self.parse_alt()
         self.expect_close(start)
-        return self.make(
-            "lookahead",
-            start,
-            negate=negate,
-            children=self.children_of(inner),
-        )
+        return self.make("lookahead", start, negate=negate, children=self.children_of(inner))
 
     def parse_lookbehind(self, start: int) -> Node:
         self.i += 1
@@ -618,38 +539,19 @@ class Parser:
         elif self.peek() == "!":
             negate = True
         else:
-            self.fail(
-                "unknown_extension",
-                start,
-                "Unknown group extension. Lookbehind is (?<=...) or (?<!...).",
-            )
+            self.fail("unknown_extension", start, "Unknown group extension. Lookbehind is (?<=...) or (?<!...).")
         self.i += 1
         inner = self.parse_alt()
         self.expect_close(start)
-        node = self.make(
-            "lookbehind",
-            start,
-            negate=negate,
-            children=self.children_of(inner),
-        )
+        node = self.make("lookbehind", start, negate=negate, children=self.children_of(inner))
         if body_width(node) is None and not self.features.variable_lookbehind:
-            self.fail(
-                "variable_lookbehind",
-                start,
-                "This lookbehind is not fixed-width. "
-                f"{self.engine} only allows fixed-width lookbehinds.",
-            )
+            self.fail("variable_lookbehind", start, f"This lookbehind is not fixed-width. {self.engine} only allows fixed-width lookbehinds.")
         return node
 
     def parse_atomic(self, start: int) -> Node:
         self.i += 1
         if not self.features.atomic:
-            self.fail(
-                "unsupported",
-                start,
-                f"Atomic groups are not supported by {self.engine}.",
-                exit_code=EXIT_UNSUPPORTED,
-            )
+            self.fail("unsupported", start, f"Atomic groups are not supported by {self.engine}.", exit_code=EXIT_UNSUPPORTED)
         inner = self.parse_alt()
         self.expect_close(start)
         return self.make("atomic", start, children=self.children_of(inner))
@@ -661,12 +563,7 @@ class Parser:
             self.fail("unknown_extension", start, "Unknown group extension.")
         self.i += 1
         if not self.features.recursion:
-            self.fail(
-                "unsupported",
-                start,
-                f"Recursion (?{kind}) is not supported by {self.engine}.",
-                exit_code=EXIT_UNSUPPORTED,
-            )
+            self.fail("unsupported", start, f"Recursion (?{kind}) is not supported by {self.engine}.", exit_code=EXIT_UNSUPPORTED)
         return self.make("recursion", start, kind=kind)
 
     def parse_conditional(self, start: int) -> Node:
@@ -685,22 +582,12 @@ class Parser:
             self.i += 1
             no = self.parse_sequence()
             if self.peek() == "|":
-                self.fail(
-                    "bad_conditional",
-                    self.i,
-                    "A conditional group allows only one '|' separator.",
-                )
+                self.fail("bad_conditional", self.i, "A conditional group allows only one '|' separator.")
         self.expect_close(start)
         children = [yes]
         if no is not None:
             children.append(no)
-        return self.make(
-            "conditional",
-            start,
-            number=number,
-            name=ref_name,
-            children=children,
-        )
+        return self.make("conditional", start, number=number, name=ref_name, children=children)
 
     def parse_inline_flags(self, start: int) -> Node:
         on: list[str] = []
@@ -726,26 +613,12 @@ class Parser:
             self.expect_close(start)
             self.flags = saved
             label = on_text if not off_text else f"{on_text}-{off_text}"
-            return self.make(
-                "inline_flags",
-                start,
-                kind=label,
-                text=label,
-                children=self.children_of(inner),
-            )
+            return self.make("inline_flags", start, kind=label, text=label, children=self.children_of(inner))
         if self.peek() == ")":
             if off:
-                self.fail(
-                    "bad_flags",
-                    start,
-                    "Turning flags off requires a colon, as in (?-i:...).",
-                )
+                self.fail("bad_flags", start, "Turning flags off requires a colon, as in (?-i:...).")
             if self.past_start:
-                self.fail(
-                    "bad_flags",
-                    start,
-                    "Global flags are not at the start of the expression.",
-                )
+                self.fail("bad_flags", start, "Global flags are not at the start of the expression.")
             if "a" in on_text and (self.global_unicode or "u" in on_text):
                 self.fail("bad_flags", start, "ASCII and UNICODE flags are incompatible.")
             if "u" in on_text and (self.global_ascii or "a" in on_text):
@@ -777,12 +650,7 @@ class Parser:
                 break
             first = False
             item = self.parse_class_item()
-            if (
-                self.i < self.n
-                and self.s[self.i] == "-"
-                and self.i + 1 < self.n
-                and self.s[self.i + 1] != "]"
-            ):
+            if self.i < self.n and self.s[self.i] == "-" and self.i + 1 < self.n and self.s[self.i + 1] != "]":
                 dash = self.i
                 self.i += 1
                 end_item = self.parse_class_item()
@@ -880,11 +748,7 @@ class Parser:
         digits: list[str] = []
         for _ in range(count):
             if self.i >= self.n or self.s[self.i] not in _HEX:
-                self.fail(
-                    "bad_escape",
-                    start,
-                    f"Incomplete hex escape. Expected {count} hex digits.",
-                )
+                self.fail("bad_escape", start, f"Incomplete hex escape. Expected {count} hex digits.")
             digits.append(self.s[self.i])
             self.i += 1
         value = int("".join(digits), 16)
@@ -925,12 +789,7 @@ class Parser:
         name = self.s[begin : self.i]
         self.i += 1
         if not self.features.properties:
-            self.fail(
-                "unsupported",
-                start,
-                f"Unicode property \\{letter}{{{name}}} is not supported by {self.engine}.",
-                exit_code=EXIT_UNSUPPORTED,
-            )
+            self.fail("unsupported", start, f"Unicode property \\{letter}{{{name}}} is not supported by {self.engine}.", exit_code=EXIT_UNSUPPORTED)
         if in_class:
             return {
                 "kind": "property",
@@ -946,9 +805,7 @@ class Parser:
             self.fail(
                 "unsupported" if not self.features.pattern_g else "bad_escape",
                 start,
-                f"\\g<> pattern backreferences are not supported by {self.engine}."
-                if not self.features.pattern_g
-                else "\\g must be followed by <name> or <number>.",
+                f"\\g<> pattern backreferences are not supported by {self.engine}." if not self.features.pattern_g else "\\g must be followed by <name> or <number>.",
                 exit_code=EXIT_UNSUPPORTED if not self.features.pattern_g else EXIT_INVALID,
             )
         self.i += 1
@@ -960,13 +817,7 @@ class Parser:
         token = self.s[begin : self.i]
         self.i += 1
         if not self.features.pattern_g:
-            self.fail(
-                "unsupported",
-                start,
-                f"\\g<{token}> in a pattern is not supported by {self.engine}. "
-                "Use \\\\1 or (?P=name).",
-                exit_code=EXIT_UNSUPPORTED,
-            )
+            self.fail("unsupported", start, f"\\g<{token}> in a pattern is not supported by {self.engine}. Use \\\\1 or (?P=name).", exit_code=EXIT_UNSUPPORTED)
         if token.isdigit():
             number = int(token)
             self._known_closed_number(number, start)
@@ -1004,12 +855,7 @@ class Parser:
         if self.i < self.n and self.s[self.i] in _DIGITS:
             digits += self.s[self.i]
             self.i += 1
-            if (
-                digits[0] in _OCT
-                and digits[1] in _OCT
-                and self.i < self.n
-                and self.s[self.i] in _OCT
-            ):
+            if digits[0] in _OCT and digits[1] in _OCT and self.i < self.n and self.s[self.i] in _OCT:
                 digits += self.s[self.i]
                 self.i += 1
                 value = int(digits, 8)
@@ -1085,15 +931,7 @@ class Parser:
                 unicode_explicit = False
         if ascii_flag and unicode_explicit:
             self.fail("bad_flags", start, "ASCII and UNICODE flags are incompatible.")
-        self.flags = flags.replaced(
-            ignorecase=ignorecase,
-            multiline=multiline,
-            dotall=dotall,
-            verbose=verbose,
-            ascii=ascii_flag,
-            unicode=unicode_flag,
-            unicode_explicit=unicode_explicit,
-        )
+        self.flags = flags.replaced(ignorecase=ignorecase, multiline=multiline, dotall=dotall, verbose=verbose, ascii=ascii_flag, unicode=unicode_flag, unicode_explicit=unicode_explicit)
 
     def open_capture(self, name: str | None, start: int) -> int:
         self.group_count += 1
@@ -1115,11 +953,7 @@ class Parser:
             self.i += 1
         name = self.s[begin : self.i]
         if not name.isidentifier():
-            self.fail(
-                "bad_name",
-                begin if name else start,
-                f"Bad character in group name {name!r}.",
-            )
+            self.fail("bad_name", begin if name else start, f"Bad character in group name {name!r}.")
         return name
 
     def expect_close(self, start: int) -> None:
@@ -1147,15 +981,7 @@ class Parser:
                 start = buf[0].start
                 end = buf[-1].end
                 text = "".join(item.text or "" for item in buf)
-                out.append(
-                    self.make(
-                        "literal",
-                        start,
-                        end=end,
-                        fragment=self.s[start:end],
-                        text=text,
-                    )
-                )
+                out.append(self.make("literal", start, end=end, fragment=self.s[start:end], text=text))
             buf.clear()
 
         for item in nodes:
@@ -1204,22 +1030,9 @@ class Parser:
             **kwargs,
         )
 
-    def fail(
-        self,
-        kind: str,
-        position: int,
-        explanation: str,
-        exit_code: int = EXIT_INVALID,
-    ) -> NoReturn:
+    def fail(self, kind: str, position: int, explanation: str, exit_code: int = EXIT_INVALID) -> NoReturn:
         fragment = self.s[position : position + 16] if 0 <= position <= self.n else ""
-        raise PatternProblem(
-            explanation,
-            kind=kind,
-            position=position,
-            fragment=fragment,
-            explanation=explanation,
-            exit_code=exit_code,
-        )
+        raise PatternProblem(explanation, kind=kind, position=position, fragment=fragment, explanation=explanation, exit_code=exit_code)
 
     def _top_children(self, node: Node) -> list[Node]:
         if node.type == "sequence":
@@ -1232,11 +1045,7 @@ class Parser:
         if number < 1 or number > self.group_count:
             self.fail("bad_group", start, f"Invalid group reference {number}.")
         if number in self.open_groups or number not in self.closed:
-            self.fail(
-                "open_group",
-                start,
-                "A backreference cannot refer to a group that is still open.",
-            )
+            self.fail("open_group", start, "A backreference cannot refer to a group that is still open.")
 
     def _known_closed_name(self, name: str, start: int) -> None:
         if name not in self.names:
@@ -1260,15 +1069,7 @@ def _display_children(node: Node) -> list[Node]:
     kids = list(node.children)
     if node.quantifier is not None:
         quant = node.quantifier
-        kids.append(
-            Node(
-                type="repeat",
-                fragment=quant.fragment,
-                start=quant.start,
-                end=quant.end,
-                kind=quant.label(),
-            )
-        )
+        kids.append(Node(type="repeat", fragment=quant.fragment, start=quant.start, end=quant.end, kind=quant.label()))
     return kids
 
 

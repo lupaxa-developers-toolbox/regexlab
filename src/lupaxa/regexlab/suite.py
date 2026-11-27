@@ -158,16 +158,7 @@ def run_suite(suite: Suite) -> SuiteRun:
     return SuiteRun(passed=passed, failed=failures)
 
 
-def create_suite(
-    path: Path,
-    *,
-    name: str,
-    pattern: str,
-    engine: str,
-    mode: str,
-    flags: str,
-    force: bool,
-) -> None:
+def create_suite(path: Path, *, name: str, pattern: str, engine: str, mode: str, flags: str, force: bool) -> None:
     if path.exists() and not force:
         raise UsageError(f"{path} already exists. Pass --force to overwrite.")
     body = "\n".join(
@@ -208,11 +199,7 @@ def _case(item: object, index: int) -> SuiteCase:
     span = None
     if "span" in item:
         raw_span = item["span"]
-        if (
-            not isinstance(raw_span, list)
-            or len(raw_span) != 2
-            or any(isinstance(part, bool) or not isinstance(part, int) for part in raw_span)
-        ):
+        if not isinstance(raw_span, list) or len(raw_span) != 2 or any(isinstance(part, bool) or not isinstance(part, int) for part in raw_span):
             raise UsageError(f"tests[{index}].span must be [start, end]")
         span = (int(raw_span[0]), int(raw_span[1]))
     groups = _string_list(item.get("groups"), index, "groups")
@@ -222,9 +209,7 @@ def _case(item: object, index: int) -> SuiteCase:
         raw_dict = item["groupdict"]
         if not isinstance(raw_dict, dict):
             raise UsageError(f"tests[{index}].groupdict must be a table")
-        groupdict = {
-            str(key): None if value is None else str(value) for key, value in raw_dict.items()
-        }
+        groupdict = {str(key): None if value is None else str(value) for key, value in raw_dict.items()}
     should = item.get("should_match")
     if should is not None and not isinstance(should, bool):
         raise UsageError(f"tests[{index}].should_match must be a boolean")
@@ -243,9 +228,7 @@ def _case(item: object, index: int) -> SuiteCase:
         groupdict=groupdict,
         count=None if count is None else int(count),
         replacement=None if item.get("replacement") is None else str(item["replacement"]),
-        expected_replacement=(
-            None if item.get("expected_replacement") is None else str(item["expected_replacement"])
-        ),
+        expected_replacement=(None if item.get("expected_replacement") is None else str(item["expected_replacement"])),
         expected_split=expected_split,
         maxsplit=int(maxsplit),
         pattern=None if item.get("pattern") is None else str(item["pattern"]),
@@ -308,9 +291,7 @@ def _run_case(suite: Suite, case: SuiteCase) -> list[str]:
 
 
 def _toml_str(value: str) -> str:
-    escaped = (
-        value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
-    )
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
     return f'"{escaped}"'
 
 

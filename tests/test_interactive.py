@@ -6,19 +6,7 @@ import asyncio
 
 from lupaxa.regexlab.interactive import RegexLabApp
 
-WIDGETS = (
-    "pattern-input",
-    "engine-select",
-    "flags-input",
-    "mode-select",
-    "text-input",
-    "matches",
-    "groups",
-    "explanation",
-    "tree",
-    "warnings",
-    "performance",
-)
+WIDGETS = ("pattern-input", "engine-select", "flags-input", "mode-select", "text-input", "matches", "groups", "explanation", "tree", "warnings", "performance")
 
 
 def test_app_imports_and_widgets() -> None:

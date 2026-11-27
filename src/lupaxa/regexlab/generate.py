@@ -31,29 +31,14 @@ class _EmitFail(Exception):
     pass
 
 
-def generate_samples(
-    pattern: str,
-    *,
-    engine: str,
-    flags: FlagSet,
-    mode: str,
-    count: int,
-    seed: int,
-    min_length: int,
-    max_length: int,
-    unique: bool,
-    include_invalid: bool,
-) -> GenerateReport:
+def generate_samples(pattern: str, *, engine: str, flags: FlagSet, mode: str, count: int, seed: int, min_length: int, max_length: int, unique: bool, include_invalid: bool) -> GenerateReport:
     """Build samples. Every positive is checked, and every negative must fail."""
 
     node = parse_pattern(pattern, engine, flags)
     blocked = _blocked(node)
     if blocked:
         detail = "; ".join(blocked)
-        raise UnsupportedError(
-            "Refusing to generate from unsupported constructs "
-            f"(they are reported, not ignored): {detail}"
-        )
+        raise UnsupportedError(f"Refusing to generate from unsupported constructs (they are reported, not ignored): {detail}")
     rng = random.Random(seed)
     report = GenerateReport()
     seen: set[str] = set()
@@ -75,10 +60,7 @@ def generate_samples(
         report.positives.append(text)
     if len(report.positives) < count:
         report.incomplete = True
-        report.notes.append(
-            f"Produced {len(report.positives)} of {count} verified positive samples "
-            f"within {limit} attempts."
-        )
+        report.notes.append(f"Produced {len(report.positives)} of {count} verified positive samples within {limit} attempts.")
     if include_invalid:
         for text in report.positives:
             for sample, category in _mutations(text):
@@ -90,9 +72,7 @@ def generate_samples(
                     continue
                 report.negatives.append(NegativeSample(sample, category))
         if not report.negatives:
-            report.notes.append(
-                "No negative sample survived verification. The pattern still matched each mutation."
-            )
+            report.notes.append("No negative sample survived verification. The pattern still matched each mutation.")
     if report.incomplete and not report.positives and count > 0:
         note = report.notes[0] if report.notes else "Could not generate a verified sample."
         raise IncompleteError(note)

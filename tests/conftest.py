@@ -6,10 +6,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def isolated_regexlab_env(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path_factory: pytest.TempPathFactory,
-) -> None:
+def isolated_regexlab_env(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
     home = tmp_path_factory.mktemp("regexlab-home")
     monkeypatch.setenv("REGEXLAB_CONFIG", str(home / "missing.toml"))
     monkeypatch.setenv("REGEXLAB_DATA", str(home / "data"))

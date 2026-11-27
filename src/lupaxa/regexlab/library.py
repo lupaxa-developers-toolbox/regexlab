@@ -74,12 +74,7 @@ def save_library(directory: Path, entries: list[LibraryEntry]) -> None:
     library_file(directory).write_text("\n".join(lines), encoding="utf-8")
 
 
-def add_entry(
-    directory: Path,
-    entry: LibraryEntry,
-    *,
-    force: bool,
-) -> None:
+def add_entry(directory: Path, entry: LibraryEntry, *, force: bool) -> None:
     parse_pattern(entry.pattern, entry.engine, parse_flags(entry.flags, engine=entry.engine))
     entries = load_library(directory)
     names = [item.name for item in entries]

@@ -54,19 +54,9 @@ class RegexLabApp(App[None]):
         yield Header()
         with Horizontal(id="controls"):
             yield Input(placeholder="Pattern", id="pattern-input")
-            yield Select(
-                [(name, name) for name in ("python-re", "python-regex", "pcre2")],
-                id="engine-select",
-                value=self.settings.engine,
-                allow_blank=False,
-            )
+            yield Select([(name, name) for name in ("python-re", "python-regex", "pcre2")], id="engine-select", value=self.settings.engine, allow_blank=False)
             yield Input(placeholder="flags", id="flags-input", value=self.settings.flags)
-            yield Select(
-                [(name, name) for name in _MODES],
-                id="mode-select",
-                value="fullmatch",
-                allow_blank=False,
-            )
+            yield Select([(name, name) for name in _MODES], id="mode-select", value="fullmatch", allow_blank=False)
             yield Button("Run", id="run-button")
         with Horizontal(id="body"):
             with Vertical(id="primary"):
@@ -117,9 +107,7 @@ class RegexLabApp(App[None]):
         name = self.query_one("#library-name", Input).value.strip()
         pattern = self.query_one("#pattern-input", Input).value
         if not name or not pattern:
-            self.query_one("#warnings", Static).update(
-                "Set a library name and a pattern before saving."
-            )
+            self.query_one("#warnings", Static).update("Set a library name and a pattern before saving.")
             return
         try:
             add_entry(
@@ -207,9 +195,7 @@ class RegexLabApp(App[None]):
         try:
             flags = parse_flags(flags_text, engine=engine)
             node = parse_pattern(pattern, engine, flags)
-            explanation = explain_text(
-                node, engine=engine, detail="detailed", flags=flags.letters()
-            )
+            explanation = explain_text(node, engine=engine, detail="detailed", flags=flags.letters())
             tree = render_tree(node)
         except Exception as exc:  # noqa: BLE001 - surface parser errors in the UI
             self.call_from_thread(self._show_static, token, str(exc), "", "", "", f"{exc}")
@@ -223,13 +209,7 @@ class RegexLabApp(App[None]):
             "max_matches": self.settings.max_matches,
             "subjects": [("input", subject)],
         }
-        message = run(
-            "match",
-            payload,
-            timeout=self.settings.timeout + 0.75,
-            method="spawn",
-            holder=self._holder,
-        )
+        message = run("match", payload, timeout=self.settings.timeout + 0.75, method="spawn", holder=self._holder)
         if token != self._token:
             return
         elapsed = (time.perf_counter() - started) * 1000
@@ -245,33 +225,13 @@ class RegexLabApp(App[None]):
             match_lines = []
             group_lines = []
             for index, row in enumerate(rows, start=1):
-                match_lines.append(
-                    f"{index}: {row.get('text')!r} [{row.get('start')}:{row.get('end')}]"
-                )
+                match_lines.append(f"{index}: {row.get('text')!r} [{row.get('start')}:{row.get('end')}]")
                 group_lines.append(f"{index}: {row.get('groups')} {row.get('groupdict')}")
             match_text = "\n".join(match_lines) or "no match"
             group_text = "\n".join(group_lines) or "(none)"
-        self.call_from_thread(
-            self._show_static,
-            token,
-            match_text,
-            group_text,
-            explanation,
-            tree,
-            "\n".join(warnings),
-            f"{elapsed:.1f} ms",
-        )
+        self.call_from_thread(self._show_static, token, match_text, group_text, explanation, tree, "\n".join(warnings), f"{elapsed:.1f} ms")
 
-    def _show_static(
-        self,
-        token: int,
-        matches: str,
-        groups: str,
-        explanation: str,
-        tree: str,
-        warnings: str,
-        performance: str = "",
-    ) -> None:
+    def _show_static(self, token: int, matches: str, groups: str, explanation: str, tree: str, warnings: str, performance: str = "") -> None:
         if token != self._token and token != 0:
             return
         self.query_one("#matches", Static).update(matches)

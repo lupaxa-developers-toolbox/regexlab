@@ -64,12 +64,7 @@ class Compiled:
             result = self.raw.sub(repl, text, count=count)
         except (re.error, IndexError, ValueError) as exc:
             raise PatternProblem(
-                str(exc),
-                kind="bad_replacement",
-                position=None,
-                fragment=repl[:40],
-                explanation=f"The replacement template was rejected by {self.engine}: {exc}",
-                exit_code=EXIT_INVALID,
+                str(exc), kind="bad_replacement", position=None, fragment=repl[:40], explanation=f"The replacement template was rejected by {self.engine}: {exc}", exit_code=EXIT_INVALID
             ) from exc
         if isinstance(result, bytes):
             return result.decode("utf-8", "replace")
@@ -79,13 +74,7 @@ class Compiled:
         try:
             parts = self.raw.split(text, maxsplit=maxsplit)
         except (re.error, ValueError) as exc:
-            raise PatternProblem(
-                str(exc),
-                kind="bad_split",
-                position=None,
-                fragment=self.pattern[:40],
-                explanation=f"{self.engine} rejected the split: {exc}",
-            ) from exc
+            raise PatternProblem(str(exc), kind="bad_split", position=None, fragment=self.pattern[:40], explanation=f"{self.engine} rejected the split: {exc}") from exc
         out: list[str] = []
         for part in parts:
             if isinstance(part, bytes):
@@ -100,18 +89,8 @@ class Compiled:
 def list_engines() -> list[EngineInfo]:
     return [
         EngineInfo("python-re", True, "Python standard library re", None),
-        EngineInfo(
-            "python-regex",
-            _importable("regex"),
-            "PyPI package regex",
-            None if _importable("regex") else _INSTALL["python-regex"],
-        ),
-        EngineInfo(
-            "pcre2",
-            _pcre2_available(),
-            "PCRE2 via python-pcre2",
-            None if _pcre2_available() else _INSTALL["pcre2"],
-        ),
+        EngineInfo("python-regex", _importable("regex"), "PyPI package regex", None if _importable("regex") else _INSTALL["python-regex"]),
+        EngineInfo("pcre2", _pcre2_available(), "PCRE2 via python-pcre2", None if _pcre2_available() else _INSTALL["pcre2"]),
     ]
 
 
@@ -120,10 +99,7 @@ def require_engine(name: str) -> EngineInfo:
         if info.name == name:
             if not info.available:
                 hint = info.install or "install the optional extra"
-                raise UnsupportedError(
-                    f"engine {name} is not installed. {hint}. "
-                    "Regex Lab will not substitute another engine."
-                )
+                raise UnsupportedError(f"engine {name} is not installed. {hint}. Regex Lab will not substitute another engine.")
             return info
     raise UnsupportedError(f"unknown engine {name}")
 
@@ -181,23 +157,13 @@ def check_replacement(engine: str, replacement: str) -> None:
                     kind="unsupported_replacement",
                     position=i,
                     fragment=replacement[i : i + 12],
-                    explanation=(
-                        f"{engine} replacements use \\\\1 and \\\\g<name>. "
-                        f"Unescaped {replacement[i : i + 8]!r} is PCRE syntax and was rejected. "
-                        "Write \\$ for a literal dollar."
-                    ),
+                    explanation=(f"{engine} replacements use \\\\1 and \\\\g<name>. Unescaped {replacement[i : i + 8]!r} is PCRE syntax and was rejected. Write \\$ for a literal dollar."),
                     exit_code=7,
                 )
         i += 1
 
 
-def iter_matches(
-    compiled: Compiled,
-    text: str,
-    mode: str,
-    *,
-    max_matches: int,
-) -> tuple[list[MatchInfo], bool]:
+def iter_matches(compiled: Compiled, text: str, mode: str, *, max_matches: int) -> tuple[list[MatchInfo], bool]:
     """Return matches and whether ``max_matches`` truncated the result.
 
     Zero-width matches advance one character so the scan cannot loop.
@@ -240,28 +206,14 @@ def _compile_re(pattern: str, flags: FlagSet) -> Compiled:
         raw = re.compile(pattern, _re_bits(flags))
     except re.error as exc:
         raise _from_re_error(exc, pattern) from exc
-    return Compiled(
-        engine="python-re",
-        pattern=pattern,
-        flags=flags,
-        raw=raw,
-        groupindex=dict(raw.groupindex),
-        groups=raw.groups,
-    )
+    return Compiled(engine="python-re", pattern=pattern, flags=flags, raw=raw, groupindex=dict(raw.groupindex), groups=raw.groups)
 
 
 def _compile_regex(pattern: str, flags: FlagSet) -> Compiled:
     import regex as regex_mod
 
     bits = 0
-    for letter, value in (
-        ("i", regex_mod.IGNORECASE),
-        ("m", regex_mod.MULTILINE),
-        ("s", regex_mod.DOTALL),
-        ("x", regex_mod.VERBOSE),
-        ("a", regex_mod.ASCII),
-        ("L", getattr(regex_mod, "LOCALE", 0)),
-    ):
+    for letter, value in (("i", regex_mod.IGNORECASE), ("m", regex_mod.MULTILINE), ("s", regex_mod.DOTALL), ("x", regex_mod.VERBOSE), ("a", regex_mod.ASCII), ("L", getattr(regex_mod, "LOCALE", 0))):
         enabled = {
             "i": flags.ignorecase,
             "m": flags.multiline,
@@ -286,14 +238,7 @@ def _compile_regex(pattern: str, flags: FlagSet) -> Compiled:
         raw = regex_mod.compile(pattern, bits)
     except regex_mod.error as exc:
         raise _from_re_error(exc, pattern) from exc
-    return Compiled(
-        engine="python-regex",
-        pattern=pattern,
-        flags=flags,
-        raw=raw,
-        groupindex=dict(getattr(raw, "groupindex", {})),
-        groups=int(getattr(raw, "groups", 0)),
-    )
+    return Compiled(engine="python-regex", pattern=pattern, flags=flags, raw=raw, groupindex=dict(getattr(raw, "groupindex", {})), groups=int(getattr(raw, "groups", 0)))
 
 
 def _compile_pcre2(pattern: str, flags: FlagSet) -> Compiled:
@@ -309,22 +254,10 @@ def _compile_pcre2(pattern: str, flags: FlagSet) -> Compiled:
         try:
             raw = compile_fn(pattern)
         except Exception as exc:
-            raise PatternProblem(
-                str(exc),
-                kind="compile_error",
-                position=None,
-                fragment=pattern[:40],
-                explanation=f"pcre2 rejected the pattern: {exc}",
-            ) from exc
+            raise PatternProblem(str(exc), kind="compile_error", position=None, fragment=pattern[:40], explanation=f"pcre2 rejected the pattern: {exc}") from exc
     except Exception as exc:
         pos = getattr(exc, "pos", None)
-        raise PatternProblem(
-            str(exc),
-            kind="compile_error",
-            position=pos if isinstance(pos, int) else None,
-            fragment=pattern[:40],
-            explanation=f"pcre2 rejected the pattern: {exc}",
-        ) from exc
+        raise PatternProblem(str(exc), kind="compile_error", position=pos if isinstance(pos, int) else None, fragment=pattern[:40], explanation=f"pcre2 rejected the pattern: {exc}") from exc
     return Compiled(engine="pcre2", pattern=pattern, flags=flags, raw=raw)
 
 
@@ -345,12 +278,7 @@ def _re_bits(flags: FlagSet) -> int:
 
 def _pcre2_bits(module: Any, flags: FlagSet) -> int:
     bits = 0
-    mapping = (
-        (flags.ignorecase, ("I", "IGNORECASE", "CASELESS")),
-        (flags.multiline, ("M", "MULTILINE")),
-        (flags.dotall, ("S", "DOTALL")),
-        (flags.verbose, ("X", "EXTENDED", "VERBOSE")),
-    )
+    mapping = ((flags.ignorecase, ("I", "IGNORECASE", "CASELESS")), (flags.multiline, ("M", "MULTILINE")), (flags.dotall, ("S", "DOTALL")), (flags.verbose, ("X", "EXTENDED", "VERBOSE")))
     for enabled, names in mapping:
         if not enabled:
             continue
@@ -387,13 +315,7 @@ def _normalise(match: Any, text: str) -> MatchInfo | None:
                 named[str(key)] = str(value)
     if group0 is None:
         group0 = text[start:end]
-    return MatchInfo(
-        text=str(group0),
-        start=int(start),
-        end=int(end),
-        groups=groups,
-        groupdict=named,
-    )
+    return MatchInfo(text=str(group0), start=int(start), end=int(end), groups=groups, groupdict=named)
 
 
 def _from_re_error(exc: BaseException, pattern: str) -> PatternProblem:
@@ -402,13 +324,7 @@ def _from_re_error(exc: BaseException, pattern: str) -> PatternProblem:
     fragment = ""
     if position is not None and 0 <= position <= len(pattern):
         fragment = pattern[position : position + 12]
-    return PatternProblem(
-        str(exc),
-        kind="compile_error",
-        position=position,
-        fragment=fragment,
-        explanation=str(exc),
-    )
+    return PatternProblem(str(exc), kind="compile_error", position=position, fragment=fragment, explanation=str(exc))
 
 
 def _importable(name: str) -> bool:

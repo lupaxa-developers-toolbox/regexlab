@@ -39,18 +39,7 @@ class BenchmarkReport:
     growth: list[GrowthRow] = field(default_factory=list)
 
 
-def run_benchmark(
-    pattern: str,
-    text: str,
-    *,
-    engine: str,
-    flags: FlagSet,
-    mode: str,
-    iterations: int,
-    timeout: float,
-    growth: bool,
-    max_input_size: int,
-) -> BenchmarkReport:
+def run_benchmark(pattern: str, text: str, *, engine: str, flags: FlagSet, mode: str, iterations: int, timeout: float, growth: bool, max_input_size: int) -> BenchmarkReport:
     started = time.perf_counter()
     compiled = compile_pattern(engine, pattern, flags)
     compile_ms = (time.perf_counter() - started) * 1000

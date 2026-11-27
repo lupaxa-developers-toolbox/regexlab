@@ -4,13 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from lupaxa.regexlab.engines import (
-    Compiled,
-    MatchInfo,
-    check_replacement,
-    compile_pattern,
-    iter_matches,
-)
+from lupaxa.regexlab.engines import Compiled, MatchInfo, check_replacement, compile_pattern, iter_matches
 from lupaxa.regexlab.errors import IncompleteError, UnsupportedError
 from lupaxa.regexlab.flagset import FlagSet
 from lupaxa.regexlab.generate import generate_samples
@@ -33,44 +27,18 @@ class CompareReport:
 
     @property
     def different(self) -> bool:
-        return bool(
-            self.only_first
-            or self.only_second
-            or self.capture_diffs
-            or self.span_diffs
-            or self.replacement_diffs
-        )
+        return bool(self.only_first or self.only_second or self.capture_diffs or self.span_diffs or self.replacement_diffs)
 
 
 def compare_patterns(
-    first: str,
-    second: str,
-    samples: list[str],
-    *,
-    engine: str,
-    flags: FlagSet,
-    mode: str,
-    seed: int,
-    generate_count: int,
-    replacement: str | None,
-    max_length: int,
-    min_length: int,
+    first: str, second: str, samples: list[str], *, engine: str, flags: FlagSet, mode: str, seed: int, generate_count: int, replacement: str | None, max_length: int, min_length: int
 ) -> CompareReport:
     report = CompareReport()
     gathered = list(samples)
     if generate_count > 0:
         try:
             generated = generate_samples(
-                first,
-                engine=engine,
-                flags=flags,
-                mode=mode,
-                count=generate_count,
-                seed=seed,
-                min_length=min_length,
-                max_length=max_length,
-                unique=True,
-                include_invalid=False,
+                first, engine=engine, flags=flags, mode=mode, count=generate_count, seed=seed, min_length=min_length, max_length=max_length, unique=True, include_invalid=False
             )
         except UnsupportedError as exc:
             report.incomplete = True
@@ -98,24 +66,14 @@ def compare_patterns(
     return report
 
 
-def _classify(
-    report: CompareReport,
-    left: Compiled,
-    right: Compiled,
-    sample: str,
-    mode: str,
-    replacement: str | None,
-) -> None:
+def _classify(report: CompareReport, left: Compiled, right: Compiled, sample: str, mode: str, replacement: str | None) -> None:
     left_matches, _ = iter_matches(left, sample, mode, max_matches=20)
     right_matches, _ = iter_matches(right, sample, mode, max_matches=20)
     if left_matches and right_matches:
         report.both.append(sample)
         if _captures_differ(left_matches[0], right_matches[0]):
             report.capture_diffs.append(sample)
-        if (left_matches[0].start, left_matches[0].end) != (
-            right_matches[0].start,
-            right_matches[0].end,
-        ):
+        if (left_matches[0].start, left_matches[0].end) != (right_matches[0].start, right_matches[0].end):
             report.span_diffs.append(sample)
         if replacement is not None:
             replaced_left = left.sub(replacement, sample, 0)

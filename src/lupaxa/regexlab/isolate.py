@@ -34,22 +34,11 @@ def disarm() -> None:
         signal.setitimer(signal.ITIMER_REAL, 0)
 
 
-def run(
-    op: str,
-    payload: dict[str, Any],
-    *,
-    timeout: float,
-    method: str = "fork",
-    holder: dict[str, Any] | None = None,
-) -> dict[str, Any]:
+def run(op: str, payload: dict[str, Any], *, timeout: float, method: str = "fork", holder: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run ``op`` in a child process and kill it if ``timeout`` elapses."""
 
     _prepare_path()
-    warnings.filterwarnings(
-        "ignore",
-        message=r".*fork.*",
-        category=DeprecationWarning,
-    )
+    warnings.filterwarnings("ignore", message=r".*fork.*", category=DeprecationWarning)
     ctx = multiprocessing.get_context(method)
     parent, child = ctx.Pipe(duplex=False)
     proc = ctx.Process(target=_child, args=(op, payload, child), daemon=True)  # type: ignore[attr-defined]
